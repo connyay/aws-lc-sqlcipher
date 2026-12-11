@@ -6,6 +6,13 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-11
+
+No changes to the crate. This is the first version published from CI with
+crates.io trusted publishing, and this changelog now records 0.1.0.
+
+## [0.1.0] - 2026-12-11
+
 Initial release.
 
 ### Added

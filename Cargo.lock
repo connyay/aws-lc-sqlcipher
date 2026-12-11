@@ -14,7 +14,7 @@ dependencies = [
 
 [[package]]
 name = "aws-lc-sqlcipher"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aws-lc-rs",
  "libsqlite3-sys",
