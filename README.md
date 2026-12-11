@@ -1,5 +1,7 @@
 # aws-lc-sqlcipher
 
+[![crates.io](https://img.shields.io/crates/v/aws-lc-sqlcipher.svg)](https://crates.io/crates/aws-lc-sqlcipher)
+
 An [AWS-LC] crypto provider for the [SQLCipher] that [rusqlite] bundles.
 
 This crate is not affiliated with or endorsed by Zetetic LLC. SQLCipher is a
