@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-11
+
 ### Added
 
 - A `fips` feature that enables aws-lc-rs's `fips` feature, and tests that
