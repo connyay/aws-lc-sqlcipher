@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to this crate are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate
+follows [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+Initial release.
+
+### Added
+
+- An AWS-LC crypto provider for the SQLCipher that rusqlite 0.44
+  (libsqlite3-sys 0.41) bundles: AES-256-CBC, HMAC and PBKDF2 with SHA-1,
+  SHA-256 or SHA-512, and random bytes, through aws-lc-rs.
+- Build-time checks that SQLCipher was compiled with this provider and that
+  the provider table declaration matches the bundled SQLCipher.
+- A cargo-fuzz target that checks the provider against the RustCrypto
+  implementations.

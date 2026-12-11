@@ -1,0 +1,106 @@
+name: release
+
+# To release version X.Y.Z:
+#   1. In CHANGELOG.md, rename "## [Unreleased]" to "## [X.Y.Z] - YYYY-MM-DD"
+#      and add a new empty "## [Unreleased]" above it.
+#   2. Set version = "X.Y.Z" in Cargo.toml and run `cargo check` to update
+#      Cargo.lock.
+#   3. Commit to main, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
+#
+# This workflow checks that the tag, Cargo.toml and CHANGELOG.md agree, runs
+# CI, publishes to crates.io with trusted publishing, then creates a GitHub
+# release whose notes are the version's CHANGELOG.md section. If the version
+# is already on crates.io (a manual first publish, or a rerun), it skips the
+# publish and still creates the release.
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check the tag against Cargo.toml, CHANGELOG.md and main
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          manifest=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          if [ "$version" != "$manifest" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match Cargo.toml version $manifest"
+            exit 1
+          fi
+          if ! grep -Fq "## [$version] - " CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## [$version] - YYYY-MM-DD' section"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME points to a commit that is not on main"
+            exit 1
+          fi
+
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: [check, ci]
+    runs-on: ubuntu-latest
+    # crates.io's trusted publisher entry for this crate names this
+    # environment and this workflow file.
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check whether this version is already on crates.io
+        id: crates-io
+        run: |
+          name=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].name')
+          url="https://crates.io/api/v1/crates/$name/${GITHUB_REF_NAME#v}"
+          if curl -sfo /dev/null -A "$name release workflow" "$url"; then
+            echo "::notice::$name ${GITHUB_REF_NAME#v} is already on crates.io; skipping publish"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: rust-lang/crates-io-auth-action@v1
+        if: steps.crates-io.outputs.published != 'true'
+        id: auth
+      - if: steps.crates-io.outputs.published != 'true'
+        run: cargo publish --locked
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the GitHub release from CHANGELOG.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # The version's section: from its heading to the next "## " heading,
+          # leaving out the link definitions at the end of the file.
+          awk -v v="$version" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && /^## / { exit }
+            on && !/^\[[^]]+\]: / { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          prerelease=()
+          case "$version" in *-*) prerelease=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            "${prerelease[@]}"

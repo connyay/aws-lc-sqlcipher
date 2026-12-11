@@ -9,6 +9,7 @@ repository = "https://github.com/connyay/aws-lc-sqlcipher"
 readme = "README.md"
 keywords = ["sqlcipher", "sqlite", "rusqlite", "aws-lc", "encryption"]
 categories = ["cryptography", "database"]
+include = ["/src", "/tests", "/build.rs", "/README.md", "/CHANGELOG.md", "/LICENSE"]
 
 [dependencies]
 # "1.17.2" means any 1.x from 1.17.2 up (the first with awslc_version()).
