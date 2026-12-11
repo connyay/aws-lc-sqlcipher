@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: daily
+    allow:
+      - dependency-name: libsqlite3-sys
+      - dependency-name: rusqlite
+    groups:
+      sqlite:
+        patterns:
+          - libsqlite3-sys
+          - rusqlite
