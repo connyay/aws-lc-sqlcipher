@@ -1,0 +1,28 @@
+[package]
+name = "aws-lc-sqlcipher-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = { version = "0.4", features = ["arbitrary-derive"] }
+# Independent implementations to check the provider's results against.
+aes = "0.9"
+cbc = "0.2"
+hmac = "0.13"
+pbkdf2 = "0.13"
+sha1 = "0.11"
+sha2 = "0.11"
+
+[dependencies.aws-lc-sqlcipher]
+path = ".."
+
+[[bin]]
+name = "provider"
+path = "fuzz_targets/provider.rs"
+test = false
+doc = false
+bench = false

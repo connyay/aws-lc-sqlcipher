@@ -1,0 +1,3 @@
+# Consumers need this too: it makes bundled SQLCipher call this provider.
+[env]
+LIBSQLITE3_FLAGS = "-DSQLCIPHER_CRYPTO_CUSTOM=aws_lc_sqlcipher_setup -DSQLITE_EXTRA_INIT_MUTEXED=sqlcipher_extra_init"

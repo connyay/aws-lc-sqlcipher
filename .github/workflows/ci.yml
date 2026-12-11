@@ -1,0 +1,56 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+
+env:
+  CARGO_TERM_COLOR: always
+  # Windows x86_64: use aws-lc-sys's prebuilt assembly objects instead of NASM.
+  AWS_LC_SYS_PREBUILT_NASM: 1
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Check that a similarly named provider is rejected at build time
+        env:
+          LIBSQLITE3_FLAGS: -DSQLCIPHER_CRYPTO_CUSTOM=aws_lc_sqlcipher_setup_other
+        run: |
+          if cargo check --locked >"$RUNNER_TEMP/provider-check.log" 2>&1; then
+            echo "The build accepted a different SQLCipher provider"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/provider-check.log"
+          grep -F 'compiled SQLCipher without this provider' "$RUNNER_TEMP/provider-check.log"
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked
+
+  fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: fuzz
+      - run: cargo install cargo-fuzz --locked
+      - run: cargo fuzz run provider -- -max_total_time=60

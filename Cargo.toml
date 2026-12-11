@@ -1,0 +1,35 @@
+[package]
+name = "aws-lc-sqlcipher"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+description = "An AWS-LC crypto provider for the SQLCipher that rusqlite bundles"
+license = "MIT AND BSD-3-Clause"
+repository = "https://github.com/connyay/aws-lc-sqlcipher"
+readme = "README.md"
+keywords = ["sqlcipher", "sqlite", "rusqlite", "aws-lc", "encryption"]
+categories = ["cryptography", "database"]
+
+[dependencies]
+# "1.17.2" means any 1.x from 1.17.2 up (the first with awslc_version()).
+# Cargo allows one 1.x of a crate in a build, so the application's aws-lc-rs
+# and this one are the same copy, with the same AWS-LC underneath.
+aws-lc-rs = { version = "1.17.2", default-features = false, features = ["aws-lc-sys"] }
+# build.rs reads the SQLCipher sources this bundles.
+libsqlite3-sys = { version = "0.41", features = ["bundled-sqlcipher"] }
+
+[build-dependencies]
+object = { version = "0.39", default-features = false, features = ["read", "wasm"] }
+
+[dev-dependencies]
+rusqlite = { version = "0.44", features = ["bundled-sqlcipher"] }
+tempfile = "3"
+
+# cargo-fuzz builds with this cfg; src/lib.rs exports the provider to fuzz/
+# under it.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(fuzzing)"] }
+
+# docs.rs builds outside this repository, so .cargo/config.toml does not apply.
+[package.metadata.docs.rs]
+cargo-args = ["--config", "env.LIBSQLITE3_FLAGS='-DSQLCIPHER_CRYPTO_CUSTOM=aws_lc_sqlcipher_setup -DSQLITE_EXTRA_INIT_MUTEXED=sqlcipher_extra_init'"]
