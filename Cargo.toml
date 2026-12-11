@@ -19,6 +19,11 @@ aws-lc-rs = { version = "1.17.2", default-features = false, features = ["aws-lc-
 # build.rs reads the SQLCipher sources this bundles.
 libsqlite3-sys = { version = "0.41", features = ["bundled-sqlcipher"] }
 
+[features]
+# Builds aws-lc-rs, and so this provider, on the AWS-LC FIPS module
+# (aws-lc-fips-sys). Building that module requires CMake and Go.
+fips = ["aws-lc-rs/fips"]
+
 [build-dependencies]
 object = { version = "0.39", default-features = false, features = ["read", "wasm"] }
 

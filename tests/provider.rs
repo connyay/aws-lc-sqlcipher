@@ -59,3 +59,16 @@ fn encrypts_with_aws_lc_and_reopens_only_with_the_key() {
         Some(ErrorCode::NotADatabase)
     );
 }
+
+/// The pragma reads the provider's fips_status, which only a keyed connection
+/// has.
+#[test]
+fn reports_fips_status_for_the_build() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = open(&dir.path().join("fips.db"), "correct horse").unwrap();
+    let status: String = db
+        .pragma_query_value(None, "cipher_fips_status", |row| row.get(0))
+        .unwrap();
+    let expected = if cfg!(feature = "fips") { "1" } else { "0" };
+    assert_eq!(status, expected);
+}

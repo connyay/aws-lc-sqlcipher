@@ -85,10 +85,21 @@ checked that by hand on macOS; the test suite does not cover it.
 
 ### FIPS
 
-This provider is not FIPS validated, and `PRAGMA cipher_fips_status` returns
-0. If your build enables aws-lc-rs's `fips` feature, the provider calls the
-FIPS module as the rest of aws-lc-rs does, and the pragma returns 1. That
-build is not tested here.
+This provider is not FIPS validated, and by default `PRAGMA
+cipher_fips_status` returns 0. With the `fips` feature, aws-lc-rs builds on
+the AWS-LC FIPS module, the provider calls that module as the rest of
+aws-lc-rs does, and the pragma returns 1:
+
+```toml
+aws-lc-sqlcipher = { version = "0.1", features = ["fips"] }
+```
+
+Enabling aws-lc-rs's own `fips` feature anywhere in the build does the same.
+The FIPS module needs CMake and Go to build, and on Windows also NASM and
+Ninja. CI runs the tests with the feature on Linux only.
+
+This crate also enables aws-lc-rs's `aws-lc-sys` feature, so a FIPS build
+compiles the non-FIPS AWS-LC as well. aws-lc-rs calls only the FIPS module.
 
 ## How it works
 

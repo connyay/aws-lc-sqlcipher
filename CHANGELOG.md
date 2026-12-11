@@ -6,6 +6,12 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A `fips` feature that enables aws-lc-rs's `fips` feature, and tests that
+  `PRAGMA cipher_fips_status` returns 1 with it and 0 without it. CI runs
+  them on Linux.
+
 ## [0.1.1] - 2026-12-11
 
 No changes to the crate. This is the first version published from CI with

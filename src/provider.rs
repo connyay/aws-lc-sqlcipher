@@ -357,7 +357,8 @@ extern "C" fn ctx_free(_ctx: *mut *mut c_void) -> c_int {
     SQLITE_OK
 }
 
-/// 1 only when the application builds aws-lc-rs with its `fips` feature.
+/// 1 only when aws-lc-rs is built with its `fips` feature, which this
+/// crate's `fips` feature enables.
 extern "C" fn fips_status(_ctx: *mut c_void) -> c_int {
     c_int::from(aws_lc_rs::try_fips_mode().is_ok())
 }
@@ -421,7 +422,10 @@ mod tests {
             assert_eq!(p.get_key_sz.unwrap()(ctx), 32);
             assert_eq!(p.get_iv_sz.unwrap()(ctx), 16);
             assert_eq!(p.get_block_sz.unwrap()(ctx), 16);
-            assert_eq!(p.fips_status.unwrap()(ctx), 0);
+            assert_eq!(
+                p.fips_status.unwrap()(ctx),
+                c_int::from(cfg!(feature = "fips"))
+            );
             assert_eq!(p.add_random.unwrap()(ctx, ptr::null(), 0), SQLITE_OK);
             let mut provider_ctx = ptr::null_mut();
             assert_eq!(p.ctx_init.unwrap()(&mut provider_ctx), SQLITE_OK);

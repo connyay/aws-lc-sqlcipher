@@ -46,6 +46,16 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --locked
 
+  # aws-lc-fips-sys builds with CMake and Go, which the Linux runner image
+  # has. On Windows it also needs NASM and Ninja, so only Linux runs this.
+  fips:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked --features fips
+
   fuzz:
     runs-on: ubuntu-latest
     steps:
