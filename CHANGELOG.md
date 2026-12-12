@@ -6,6 +6,12 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A `prebuilt-nasm` feature that enables aws-lc-rs's `prebuilt-nasm`
+  feature, so x86_64 Windows builds without NASM need no
+  `AWS_LC_SYS_PREBUILT_NASM` environment variable.
+
 ## [0.1.2] - 2026-12-11
 
 ### Added
