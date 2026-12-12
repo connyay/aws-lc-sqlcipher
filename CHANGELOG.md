@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-12
+
 ### Added
 
 - A `prebuilt-nasm` feature that enables aws-lc-rs's `prebuilt-nasm`
