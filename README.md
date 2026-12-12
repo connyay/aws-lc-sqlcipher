@@ -70,6 +70,20 @@ Cargo applies `[env]` only to builds started inside that directory tree. For
 `cargo install`, or a build started somewhere else, set the environment
 variable yourself.
 
+### NASM on Windows
+
+On x86_64 Windows, aws-lc-sys assembles AWS-LC with NASM, and the build fails
+if `nasm` is not installed. The `prebuilt-nasm` feature links the prebuilt
+assembly objects that aws-lc-sys ships instead:
+
+```toml
+aws-lc-sqlcipher = { version = "0.1", features = ["prebuilt-nasm"] }
+```
+
+This does what setting `AWS_LC_SYS_PREBUILT_NASM=1` does, without the
+environment variable. With NASM installed, aws-lc-sys still uses it. Other
+targets ignore the feature, and so do FIPS builds, which always need NASM.
+
 ### One copy of AWS-LC
 
 This crate calls AWS-LC through aws-lc-rs 1.17.2 or later. Cargo resolves it

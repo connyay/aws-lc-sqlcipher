@@ -23,6 +23,10 @@ libsqlite3-sys = { version = "0.41", features = ["bundled-sqlcipher"] }
 # Builds aws-lc-rs, and so this provider, on the AWS-LC FIPS module
 # (aws-lc-fips-sys). Building that module requires CMake and Go.
 fips = ["aws-lc-rs/fips"]
+# On x86_64 Windows without NASM installed, aws-lc-sys links prebuilt
+# assembly objects instead of failing the build, as AWS_LC_SYS_PREBUILT_NASM=1
+# does. Other targets and FIPS builds ignore it.
+prebuilt-nasm = ["aws-lc-rs/prebuilt-nasm"]
 
 [build-dependencies]
 object = { version = "0.39", default-features = false, features = ["read", "wasm"] }
